@@ -1,0 +1,27 @@
+<header class="sticky top-0 z-20 border-b border-border bg-card/80 backdrop-blur-xl">
+  <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 flex-1">
+      <button id="sidebarToggle" class="lg:hidden btn btn-soft p-3"><i data-lucide="menu" class="h-5 w-5"></i></button>
+      <form method="get" action="{% url 'search' %}" class="hidden md:flex max-w-md flex-1 items-center gap-3 rounded-xl border border-border bg-card2 px-4 py-2.5 text-muted">
+        <i data-lucide="search" class="h-4 w-4"></i>
+        <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search events, attendees..." class="!bg-transparent !border-0 !p-0 !rounded-none focus:!shadow-none text-sm">
+      </form>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="{% url 'invitations' %}" class="relative btn btn-soft p-3"><i data-lucide="bell" class="h-5 w-5"></i><span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent"></span></a>
+      {% if user.is_authenticated %}
+        <div class="hidden sm:flex items-center gap-3 rounded-xl border border-border bg-card2 px-3 py-2">
+          <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-violet-500 flex items-center justify-center font-display font-bold">{{ user.username|first|upper }}</div>
+          <div class="leading-tight">
+            <p class="text-sm font-bold">{{ user.username }}</p>
+            <a href="{% url 'logout' %}" class="text-xs text-muted hover:text-white">Logout</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-soft text-sm">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-primary text-sm">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

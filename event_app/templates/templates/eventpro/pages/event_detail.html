@@ -1,0 +1,33 @@
+{% extends 'eventpro/base.html' %}
+{% block title %}{{ event.title }} - EventPro{% endblock %}
+{% block content %}
+<section class="space-y-8">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div><p class="text-sm font-bold text-primary uppercase tracking-[.2em]">Event details</p><h2 class="mt-2 text-3xl md:text-5xl font-extrabold">{{ event.title }}</h2><p class="mt-3 text-muted">Manage attendees, invitations, and event information.</p></div>
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'edit_event' event.id %}" class="btn btn-primary"><i data-lucide="edit-3" class="h-4 w-4"></i>Edit Event</a>
+      <form method="post" action="{% url 'delete_event' event.id %}" class="inline">{% csrf_token %}<button type="submit" data-confirm="Delete this event?" class="btn bg-red-500/15 text-red-200 border border-red-500/25 hover:bg-red-500/25"><i data-lucide="trash" class="h-4 w-4"></i>Delete</button></form>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 glass rounded-3xl p-6">
+      <h3 class="text-xl font-extrabold">Overview</h3>
+      <p class="mt-4 text-muted leading-7">{{ event.description|default:'No description provided.' }}</p>
+      <div class="grid sm:grid-cols-3 gap-4 mt-6">
+        <div class="rounded-2xl bg-white/[.04] p-4"><i data-lucide="calendar" class="text-primary"></i><p class="mt-3 text-sm text-muted">Date</p><p class="font-bold">{{ event.date|date:'F j, Y' }}</p></div>
+        <div class="rounded-2xl bg-white/[.04] p-4"><i data-lucide="map-pin" class="text-accent"></i><p class="mt-3 text-sm text-muted">Location</p><p class="font-bold">{{ event.location }}</p></div>
+        <div class="rounded-2xl bg-white/[.04] p-4"><i data-lucide="activity" class="text-primary"></i><p class="mt-3 text-sm text-muted">Status</p><p class="font-bold">{{ event.status }}</p></div>
+      </div>
+    </div>
+    <div class="glass rounded-3xl p-6"><h3 class="text-xl font-extrabold">Invite Flow</h3><p class="mt-2 text-muted text-sm">Send invitations and track responses.</p><a href="{% url 'invite_event' event.id %}" class="btn btn-accent w-full mt-6"><i data-lucide="send" class="h-4 w-4"></i>Invite Attendees</a><p class="mt-5 text-4xl font-extrabold">{{ attendees|length }}</p><p class="text-muted text-sm">Current attendees</p></div>
+  </div>
+
+  <div class="glass rounded-3xl p-6">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6"><h3 class="text-xl font-extrabold">Attendees</h3></div>
+    <form method="post" class="grid md:grid-cols-[1fr_1fr_auto] gap-3 mb-6">{% csrf_token %}<input type="text" name="name" placeholder="Attendee name" required><input type="email" name="email" placeholder="Attendee email" required><button type="submit" class="btn btn-primary">Add</button></form>
+    {% for attendee in attendees %}<form id="edit-attendee-{{ attendee.id }}" method="post" action="{% url 'edit_attendee' attendee.id %}">{% csrf_token %}</form>{% endfor %}
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for attendee in attendees %}<tr><td><input form="edit-attendee-{{ attendee.id }}" type="text" name="name" value="{{ attendee.name }}" aria-label="Attendee name"></td><td><input form="edit-attendee-{{ attendee.id }}" type="email" name="email" value="{{ attendee.email }}" aria-label="Attendee email"></td><td><select form="edit-attendee-{{ attendee.id }}" name="status" aria-label="Attendee status"><option value="Pending" {% if attendee.status == 'Pending' %}selected{% endif %}>Pending</option><option value="Accepted" {% if attendee.status == 'Accepted' %}selected{% endif %}>Accepted</option><option value="Declined" {% if attendee.status == 'Declined' %}selected{% endif %}>Declined</option></select></td><td class="space-x-3 whitespace-nowrap"><button form="edit-attendee-{{ attendee.id }}" type="submit" class="text-accent hover:text-green-200 font-bold text-sm">Save</button><form method="post" action="{% url 'delete_attendee' attendee.id %}" class="inline">{% csrf_token %}<button type="submit" data-confirm="Delete this attendee?" class="text-red-300 hover:text-red-200 font-bold text-sm">Delete</button></form></td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-12">No attendees yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+</section>
+{% endblock %}

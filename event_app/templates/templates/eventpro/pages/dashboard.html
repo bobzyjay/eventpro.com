@@ -1,0 +1,199 @@
+{% extends 'eventpro/base.html' %}
+{% block title %}Dashboard - EventPro{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;flex-wrap:wrap;gap:16px;">
+  <div>
+    <h2 style="font-size:1.75rem;font-weight:800;color:#E5E7EB;margin:0 0 4px;">
+      {% if user.is_authenticated %}Good day, {{ user.username }}{% else %}Dashboard{% endif %}
+    </h2>
+    <p style="color:#9CA3AF;font-size:0.875rem;margin:0;">Here's what's happening with your events</p>
+  </div>
+  <a href="{% url 'add_event' %}" class="btn-primary">
+    <i data-lucide="plus" class="h-4 w-4"></i>
+    Create Event
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:28px;">
+  <div class="stat-card s-purple">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div style="width:40px;height:40px;background:rgba(99,102,241,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="calendar-days" style="width:18px;height:18px;color:#818CF8;"></i>
+      </div>
+      <span class="badge badge-blue">All time</span>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#E5E7EB;line-height:1;">{{ total_events }}</div>
+    <div style="color:#9CA3AF;font-size:0.8rem;margin-top:6px;">Total Events</div>
+  </div>
+
+  <div class="stat-card s-green">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div style="width:40px;height:40px;background:rgba(34,197,94,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="clock-3" style="width:18px;height:18px;color:#4ADE80;"></i>
+      </div>
+      <span class="badge badge-green">Scheduled</span>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#E5E7EB;line-height:1;">{{ upcoming_events }}</div>
+    <div style="color:#9CA3AF;font-size:0.8rem;margin-top:6px;">Upcoming Events</div>
+  </div>
+
+  <div class="stat-card s-blue">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div style="width:40px;height:40px;background:rgba(59,130,246,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="refresh-cw" style="width:18px;height:18px;color:#60A5FA;"></i>
+      </div>
+      <span class="badge badge-blue">Live</span>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#E5E7EB;line-height:1;">{{ ongoing_events }}</div>
+    <div style="color:#9CA3AF;font-size:0.8rem;margin-top:6px;">Ongoing Events</div>
+  </div>
+
+  <div class="stat-card s-amber">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div style="width:40px;height:40px;background:rgba(245,158,11,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="users" style="width:18px;height:18px;color:#FCD34D;"></i>
+      </div>
+      <span class="badge badge-yellow">RSVPs</span>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#E5E7EB;line-height:1;">{{ total_attendees }}</div>
+    <div style="color:#9CA3AF;font-size:0.8rem;margin-top:6px;">Total Attendees</div>
+  </div>
+</div>
+
+<div class="dashboard-split">
+  <div class="card" style="padding:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;color:#E5E7EB;margin:0 0 2px;">Events Overview</h3>
+        <p style="font-size:0.75rem;color:#9CA3AF;margin:0;">Distribution across all event states</p>
+      </div>
+    </div>
+    <div style="height:220px;">
+      <canvas id="eventsChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="padding:24px;">
+    <h3 style="font-size:1rem;font-weight:700;color:#E5E7EB;margin:0 0 20px;">Quick Actions</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <a href="{% url 'add_event' %}" class="btn-primary" style="justify-content:flex-start;">
+        <i data-lucide="plus" class="h-4 w-4"></i>
+        Create New Event
+      </a>
+      <a href="{% url 'my_events' %}" class="btn-ghost" style="justify-content:flex-start;">
+        <i data-lucide="calendar-days" class="h-4 w-4"></i>
+        View All Events
+      </a>
+    </div>
+
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid #1E2D3D;">
+      <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#9CA3AF;margin-bottom:12px;">Event Status</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:#9CA3AF;"><div style="width:8px;height:8px;border-radius:50%;background:#4ADE80;"></div>Upcoming</div>
+          <span style="font-weight:700;color:#E5E7EB;font-size:0.875rem;">{{ upcoming_events }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:#9CA3AF;"><div style="width:8px;height:8px;border-radius:50%;background:#60A5FA;"></div>Ongoing</div>
+          <span style="font-weight:700;color:#E5E7EB;font-size:0.875rem;">{{ ongoing_events }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:#9CA3AF;"><div style="width:8px;height:8px;border-radius:50%;background:#9CA3AF;"></div>Past</div>
+          <span style="font-weight:700;color:#E5E7EB;font-size:0.875rem;">{{ past_events }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="padding:20px 24px;border-bottom:1px solid #1E2D3D;display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <h3 style="font-size:1rem;font-weight:700;color:#E5E7EB;margin:0 0 2px;">Recent Attendees</h3>
+      <p style="font-size:0.75rem;color:#9CA3AF;margin:0;">Latest RSVPs across all your events</p>
+    </div>
+  </div>
+
+  {% if attendees %}
+  <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Attendee</th>
+          <th>Email</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for attendee in attendees %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:white;flex-shrink:0;">
+                {{ attendee.name|first|upper }}
+              </div>
+              <span style="font-weight:500;">{{ attendee.name }}</span>
+            </div>
+          </td>
+          <td style="color:#9CA3AF;">{{ attendee.email }}</td>
+          <td>
+            {% if attendee.status == 'Accepted' %}
+              <span class="badge badge-green">Accepted</span>
+            {% elif attendee.status == 'Pending' %}
+              <span class="badge badge-yellow">Pending</span>
+            {% else %}
+              <span class="badge badge-red">Declined</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="padding:60px 24px;text-align:center;">
+    <div style="width:56px;height:56px;background:rgba(99,102,241,0.1);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <i data-lucide="users" style="width:24px;height:24px;color:#818CF8;"></i>
+    </div>
+    <p style="font-size:0.9rem;font-weight:600;color:#E5E7EB;margin:0 0 6px;">No attendees yet</p>
+    <p style="font-size:0.8rem;color:#9CA3AF;margin:0 0 20px;">Create an event and start inviting people</p>
+    <a href="{% url 'add_event' %}" class="btn-primary">Create your first event</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const ctx = document.getElementById('eventsChart');
+  if (ctx) {
+    new Chart(ctx.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Upcoming', 'Ongoing', 'Past'],
+        datasets: [{
+          label: 'Events',
+          data: [{{ upcoming_events|default:0 }}, {{ ongoing_events|default:0 }}, {{ past_events|default:0 }}],
+          backgroundColor: ['rgba(34,197,94,0.2)','rgba(59,130,246,0.2)','rgba(156,163,175,0.15)'],
+          borderColor: ['rgba(34,197,94,0.8)','rgba(59,130,246,0.8)','rgba(156,163,175,0.5)'],
+          borderWidth: 1.5,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(30,45,61,0.8)' }, ticks: { color: '#9CA3AF', font: { family: 'DM Sans', size: 12 } } },
+          y: { beginAtZero: true, grid: { color: 'rgba(30,45,61,0.8)' }, ticks: { color: '#9CA3AF', font: { family: 'DM Sans', size: 12 }, precision: 0 } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

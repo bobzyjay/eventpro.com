@@ -1,0 +1,17 @@
+{% extends 'eventpro/base.html' %}
+{% block title %}Create Event - EventPro{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto">
+  <div class="mb-8"><a href="{% url 'my_events' %}" class="text-sm text-muted hover:text-white">← Back to Events</a><h2 class="mt-4 text-3xl md:text-5xl font-extrabold">Create Event</h2><p class="mt-3 text-muted">Fill in the details and launch a polished event experience.</p></div>
+  <div class="glass rounded-3xl p-6 md:p-8 shadow-soft">
+    <form method="POST" class="space-y-5">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="flex flex-col sm:flex-row gap-3 pt-3">
+        <button type="submit" class="btn btn-primary flex-1"><i data-lucide="rocket" class="h-4 w-4"></i>Save Event</button>
+        <a href="{% url 'my_events' %}" class="btn btn-soft flex-1">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

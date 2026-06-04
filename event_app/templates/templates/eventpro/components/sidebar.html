@@ -1,0 +1,32 @@
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[260px] -translate-x-full lg:translate-x-0 transition-transform duration-300 bg-card border-r border-border shadow-soft">
+  <div class="flex h-full flex-col">
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-border">
+      <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-violet-500 flex items-center justify-center shadow-glow">
+        <span class="font-display text-sm font-extrabold text-white">EP</span>
+      </div>
+      <div>
+        <h1 class="font-display font-extrabold text-base">EventPro</h1>
+        <p class="text-[11px] text-muted">Management System</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4">
+      <div class="px-4 pb-2 text-[11px] font-bold uppercase tracking-[.1em] text-muted">Menu</div>
+      <div class="space-y-1.5">
+        <a href="{% url 'dashboard' %}" class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 border {% if request.resolver_match.url_name == 'dashboard' %}bg-primary/15 text-primary2 border-primary/30{% else %}border-transparent text-muted hover:bg-primary/10 hover:text-white hover:border-primary/20{% endif %}"><i data-lucide="layout-dashboard" class="h-4 w-4"></i>Dashboard</a>
+        <a href="{% url 'my_events' %}" class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 border {% if request.resolver_match.url_name == 'my_events' or request.resolver_match.url_name == 'event_list' or request.resolver_match.url_name == 'view_event' or request.resolver_match.url_name == 'edit_event' %}bg-primary/15 text-primary2 border-primary/30{% else %}border-transparent text-muted hover:bg-primary/10 hover:text-white hover:border-primary/20{% endif %}"><i data-lucide="calendar-check" class="h-4 w-4"></i>Events</a>
+        <a href="{% url 'add_event' %}" class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 border {% if request.resolver_match.url_name == 'add_event' %}bg-primary/15 text-primary2 border-primary/30{% else %}border-transparent text-muted hover:bg-primary/10 hover:text-white hover:border-primary/20{% endif %}"><i data-lucide="plus-circle" class="h-4 w-4"></i>Create Event</a>
+        <a href="{% url 'attendees' %}" class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 border {% if request.resolver_match.url_name == 'attendees' %}bg-primary/15 text-primary2 border-primary/30{% else %}border-transparent text-muted hover:bg-primary/10 hover:text-white hover:border-primary/20{% endif %}"><i data-lucide="users" class="h-4 w-4"></i>Attendees</a>
+        <a href="{% url 'invitations' %}" class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 border {% if request.resolver_match.url_name == 'invitations' or request.resolver_match.url_name == 'invite_event' %}bg-primary/15 text-primary2 border-primary/30{% else %}border-transparent text-muted hover:bg-primary/10 hover:text-white hover:border-primary/20{% endif %}"><i data-lucide="send" class="h-4 w-4"></i>Invitations</a>
+        <a href="{% url 'settings' %}" class="group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 border {% if request.resolver_match.url_name == 'settings' %}bg-primary/15 text-primary2 border-primary/30{% else %}border-transparent text-muted hover:bg-primary/10 hover:text-white hover:border-primary/20{% endif %}"><i data-lucide="settings" class="h-4 w-4"></i>Settings</a>
+      </div>
+    </nav>
+
+    <div class="m-4 rounded-xl border border-border bg-card2 p-4">
+      <p class="text-sm font-bold">Ready to host?</p>
+      <p class="mt-1 text-xs text-muted">Create, invite, track RSVPs, and manage attendees smoothly.</p>
+      <a href="{% url 'add_event' %}" class="btn btn-accent w-full mt-4 text-sm"><i data-lucide="sparkles" class="h-4 w-4"></i>New Event</a>
+    </div>
+  </div>
+</aside>
+<div id="sidebarOverlay" class="fixed inset-0 z-30 bg-black/60 hidden lg:hidden"></div>

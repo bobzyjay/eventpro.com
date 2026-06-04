@@ -1,0 +1,24 @@
+{% extends 'eventpro/base.html' %}
+{% block title %}Invite to {{ event.title }} - EventPro{% endblock %}
+{% block content %}
+<section class="max-w-4xl mx-auto space-y-6">
+  <div><p class="text-sm font-bold text-primary uppercase tracking-[.2em]">Invitation</p><h2 class="mt-2 text-3xl md:text-5xl font-extrabold">Invite to {{ event.title }}</h2><p class="mt-3 text-muted">Share the RSVP link with attendees.</p></div>
+  <div class="glass rounded-3xl p-6 md:p-8">
+    <h3 class="text-xl font-extrabold">Invitation Link</h3>
+    <div class="mt-5 flex flex-col md:flex-row gap-3"><input type="text" value="{{ invite_url }}" readonly id="inviteLink"><button onclick="copyToClipboard('inviteLink','Invitation link copied!')" class="btn btn-primary whitespace-nowrap"><i data-lucide="copy" class="h-4 w-4"></i>Copy Link</button></div>
+    <p class="mt-3 text-sm text-muted">Anyone with this link can view the event details and RSVP.</p>
+  </div>
+  <div class="glass rounded-3xl p-6 md:p-8">
+    <h3 class="text-xl font-extrabold">Email Invitation</h3>
+    <form method="post" class="mt-5 grid md:grid-cols-[1fr_1fr_auto] gap-3">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="Attendee name" required>
+      <input type="email" name="email" placeholder="Attendee email" required>
+      <button type="submit" class="btn btn-primary whitespace-nowrap"><i data-lucide="mail" class="h-4 w-4"></i>Send Invite</button>
+    </form>
+    <p class="mt-3 text-sm text-muted">This adds the attendee and sends them the RSVP link by email.</p>
+  </div>
+  <div class="glass rounded-3xl p-6 md:p-8"><h3 class="text-xl font-extrabold">Event Details</h3><div class="mt-5 grid sm:grid-cols-2 gap-4 text-sm"><p><span class="text-muted">Title:</span><br><b>{{ event.title }}</b></p><p><span class="text-muted">Location:</span><br><b>{{ event.location }}</b></p><p><span class="text-muted">Date:</span><br><b>{{ event.date|date:'F j, Y' }}</b></p><p><span class="text-muted">Status:</span><br><b>{{ event.status }}</b></p></div><p class="mt-5 text-muted leading-7">{{ event.description|default:'No description' }}</p></div>
+  <a href="{% url 'my_events' %}" class="btn btn-soft">Back to My Events</a>
+</section>
+{% endblock %}

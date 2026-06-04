@@ -1,0 +1,39 @@
+{% extends 'eventpro/base.html' %}
+{% block title %}My Events - EventPro{% endblock %}
+{% block content %}
+<section class="space-y-8">
+  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div><p class="text-sm font-bold text-primary uppercase tracking-[.2em]">Event portfolio</p><h2 class="mt-2 text-3xl md:text-5xl font-extrabold">My Events</h2><p class="mt-3 text-muted">Plan, manage, and invite attendees with a premium workflow.</p></div>
+    <a href="{% url 'add_event' %}" class="btn btn-primary"><i data-lucide="plus" class="h-4 w-4"></i>Create Event</a>
+  </div>
+
+  <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+    {% for event in events %}
+      <article class="glass rounded-3xl overflow-hidden card-hover">
+        <div class="relative h-36 bg-gradient-to-br from-primary/90 via-violet-500/80 to-indigo-400/75 p-5 flex flex-col justify-between">
+          <div class="flex justify-between items-start"><span class="status-pill bg-bg/35 text-white">{{ event.status }}</span><i data-lucide="sparkles" class="text-white/80"></i></div>
+          <div><p class="text-sm text-white/75">{{ event.date|date:'M j, Y' }}</p><h3 class="text-2xl font-extrabold line-clamp-2">{{ event.title }}</h3></div>
+        </div>
+        <div class="p-6">
+          <div class="space-y-3 text-sm text-muted">
+            <p class="flex gap-2"><i data-lucide="map-pin" class="h-4 w-4 text-primary"></i>{{ event.location }}</p>
+            <p class="flex gap-2"><i data-lucide="users" class="h-4 w-4 text-accent"></i>{{ event.attendees.count }} Attendees</p>
+          </div>
+          {% if event.description %}<p class="mt-4 text-sm text-muted leading-6 line-clamp-3">{{ event.description }}</p>{% endif %}
+          <div class="mt-6 flex gap-3">
+            <a href="{% url 'view_event' event.id %}" class="btn btn-primary flex-1 text-sm">View</a>
+            <a href="{% url 'invite_event' event.id %}" class="btn btn-accent flex-1 text-sm">Invite</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="md:col-span-2 xl:col-span-3 glass rounded-3xl p-12 text-center border-dashed">
+        <div class="mx-auto h-16 w-16 rounded-3xl bg-primary/15 flex items-center justify-center"><i data-lucide="calendar-plus" class="h-8 w-8 text-primary"></i></div>
+        <h3 class="mt-5 text-2xl font-extrabold">No events yet</h3>
+        <p class="mt-2 text-muted max-w-md mx-auto">Create your first event and start inviting attendees.</p>
+        <a href="{% url 'add_event' %}" class="btn btn-primary mt-6">Create Your First Event</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

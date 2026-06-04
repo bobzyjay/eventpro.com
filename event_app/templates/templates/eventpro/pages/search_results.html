@@ -1,0 +1,35 @@
+{% extends 'eventpro/base.html' %}
+{% block title %}Search - EventPro{% endblock %}
+{% block content %}
+<section class="space-y-8">
+  <div><p class="text-sm font-bold text-primary uppercase tracking-[.2em]">Search</p><h2 class="mt-2 text-3xl md:text-5xl font-extrabold">Results{% if query %} for "{{ query }}"{% endif %}</h2><p class="mt-3 text-muted">Find events and attendees in your workspace.</p></div>
+
+  <form method="get" action="{% url 'search' %}" class="glass rounded-3xl p-4 flex flex-col md:flex-row gap-3">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search events, attendees, status, or location">
+    <button type="submit" class="btn btn-primary md:w-40"><i data-lucide="search" class="h-4 w-4"></i>Search</button>
+  </form>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="glass rounded-3xl p-6">
+      <h3 class="text-xl font-extrabold mb-5">Events</h3>
+      <div class="space-y-3">
+        {% for event in events %}
+          <a href="{% url 'view_event' event.id %}" class="block rounded-2xl bg-white/[.04] p-4 hover:bg-white/[.07] transition"><span class="status-pill bg-primary/10 text-indigo-200">{{ event.status }}</span><h4 class="mt-3 font-extrabold">{{ event.title }}</h4><p class="mt-1 text-sm text-muted">{{ event.date|date:'M j, Y' }} at {{ event.location }}</p></a>
+        {% empty %}
+          <p class="text-muted py-8 text-center">No matching events.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="glass rounded-3xl p-6">
+      <h3 class="text-xl font-extrabold mb-5">Attendees</h3>
+      <div class="space-y-3">
+        {% for attendee in attendees %}
+          <a href="{% url 'view_event' attendee.event.id %}" class="block rounded-2xl bg-white/[.04] p-4 hover:bg-white/[.07] transition"><h4 class="font-extrabold">{{ attendee.name }}</h4><p class="mt-1 text-sm text-muted">{{ attendee.email }} · {{ attendee.event.title }}</p></a>
+        {% empty %}
+          <p class="text-muted py-8 text-center">No matching attendees.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
